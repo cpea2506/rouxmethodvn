@@ -1,0 +1,6 @@
+[install]
+# Three days, in which most stolen packages are found.
+minimumReleaseAge = 259200
+
+[serve.static]
+plugins = ["./scripts/svelte-plugin.ts"]

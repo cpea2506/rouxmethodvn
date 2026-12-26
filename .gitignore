@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dist-studio/
+.cloudflare/
+.wrangler/
+.DS_Store
+*.log
+.claude/
+.codegraph/
+# Lessons live in the database.
+/content/
+/src/content/
+# Secrets, which check:tracked refuses as well.
+.env*
+.dev.vars*
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.har
