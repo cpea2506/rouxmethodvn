@@ -1,0 +1,153 @@
+// The text being edited, drawn with the styles of the reading page.
+@use "../styles/mixins" as *;
+@use "../styles/page" as *;
+
+.document {
+    --measure: 48rem;
+    font-size: var(--size-lead);
+    line-height: 1.75;
+
+    @include page-text;
+
+    @include narrow {
+        font-size: 1rem;
+    }
+
+    // Clears the bars above when a heading is jumped to.
+    :is(h2, h3) {
+        scroll-margin-top: 110px;
+    }
+
+    h2:first-child {
+        margin-top: 0;
+    }
+
+    .ProseMirror {
+        outline: none;
+        overflow-wrap: break-word;
+        white-space: break-spaces;
+
+        > :is(h2, h3, h4, p, ul, ol) {
+            max-width: var(--measure);
+        }
+    }
+
+    strong {
+        font-weight: 600;
+    }
+
+    a {
+        @include text-link;
+
+        // The reading page lets the colour of a link win, and this one is set on the element.
+        [data-color] {
+            color: inherit !important;
+        }
+    }
+
+    li > p {
+        margin: 0;
+    }
+
+    // Lines of one shape sit together, as the reading page puts them in one box.
+    :is(.moves, .note):has(+ .moves, + .note) {
+        margin-bottom: 0;
+    }
+
+    .note:has(+ .note) {
+        border-end-end-radius: 0;
+        border-end-start-radius: 0;
+        padding-bottom: 0;
+    }
+
+    .note + .note {
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+        padding-top: 0;
+    }
+
+    .moves:has(+ .moves) {
+        padding-bottom: 0;
+    }
+
+    .moves + .moves {
+        padding-top: 0;
+    }
+
+    // Cells pass the rows of the grid on, so captions and cubes line up across it.
+    .gallery > .cell {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+
+        > .card {
+            display: grid;
+            grid-row: span 4;
+            grid-template-rows: subgrid;
+        }
+    }
+
+    :is(.cell, .picture, .frame) {
+        border-radius: var(--radius);
+        // The text around keeps its spaces, which would add an empty line under a cube.
+        white-space: normal;
+        overflow-wrap: normal;
+        cursor: default;
+
+        &.ProseMirror-selectednode {
+            outline: 2px solid var(--accent);
+            outline-offset: 4px;
+        }
+
+        @include hover-capable {
+            &:not(.ProseMirror-selectednode):hover {
+                outline: 1px solid var(--line-strong);
+                outline-offset: 4px;
+            }
+        }
+    }
+
+    .picture {
+        width: fit-content;
+        max-width: 100%;
+        margin: 28px 0;
+
+        .photo {
+            margin: 0;
+        }
+    }
+
+    .frame {
+        max-width: var(--measure);
+        margin: 28px 0;
+
+        .embed {
+            margin: 0;
+        }
+    }
+
+    .ProseMirror-selectednode:is(p, h2, h3, h4, ul, ol) {
+        border-radius: var(--radius-small);
+        background: var(--wash);
+    }
+
+    // What still shows the other language, told by a line and not by colour alone.
+    .untranslated:not(.cell) {
+        text-decoration: underline dotted 2px var(--accent);
+        text-underline-offset: 5px;
+    }
+
+    .cell.untranslated:not(.ProseMirror-selectednode) {
+        outline: 2px dotted var(--accent);
+        outline-offset: 4px;
+    }
+}
+
+.drop-line {
+    background: var(--link);
+    border-radius: 2px;
+}
+
+.ProseMirror-hideselection *::selection {
+    background: none;
+}
