@@ -1,0 +1,28 @@
+Roux Method VN
+Copyright (c) 2026 CPea
+
+The source code of this repository is released under the MIT License (see LICENSE).
+
+The MIT License does not cover the content of the guide. The text, algorithm lists,
+pictures and videos shown on the site, and the copies of them in the history of this
+repository, belong to Roux Method VN and to the authors of the original Google Site. This site
+is now the main interface and the Google Site is archived, for reference only:
+
+  https://sites.google.com/view/rouxmethodvn
+
+They are reproduced here only to present the guide in a new interface, and all rights to
+them stay with their owners. Anyone who wants to reuse the content needs the permission of
+those owners. If an owner wants something changed or removed, open an issue and it will be
+handled.
+
+The interactive cube, its renderer and the way the figures are derived from the algorithms
+were written for this project and fall under the MIT License.
+
+Third-party software
+
+  Svelte, svelte-check, Prettier, ESLint and Sass (MIT) and TypeScript (Apache-2.0) are used to
+  build and check the site. ProseMirror (MIT) is the text editor of Studio, which is not part of the site.
+  cubing.js (MPL-2.0 or GPL-3.0-or-later) is used only by a script that checks the
+  cubes. It is not part of the published site.
+  Be Vietnam Pro and JetBrains Mono (SIL Open Font License 1.1) are served with
+  the site.

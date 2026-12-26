@@ -1,0 +1,21 @@
+name: Báo lỗi trong bài / Mistake in a lesson
+description: Công thức sai, cube sai, lỗi chữ hoặc bản dịch / A wrong algorithm, cube, word or translation
+title: "Báo lỗi: "
+body:
+    - type: input
+      id: page
+      attributes:
+          label: Trang / Page
+          description: Địa chỉ của trang hoặc của cube / Address of the page or the cube
+      validations:
+          required: true
+    - type: textarea
+      id: problem
+      attributes:
+          label: Sai ở đâu? / What is wrong?
+      validations:
+          required: true
+    - type: textarea
+      id: expected
+      attributes:
+          label: Đúng ra phải thế nào? / What should it be?
