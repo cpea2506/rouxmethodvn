@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi" data-first>
+    <head>
+        <meta charset="utf-8" />
+        <base href="/" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title></title>
+        <link rel="icon" type="image/svg+xml" href="./src/favicon.svg" />
+        <meta name="description" content="" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="" />
+        <meta property="og:title" content="" />
+        <meta property="og:description" content="" />
+        <meta property="og:locale" content="vi_VN" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script>
+            try {
+                var t = localStorage.getItem("theme");
+                if (t === "dark" || t === "light") {
+                    document.documentElement.dataset.theme = t;
+                }
+
+                // The file holds the Vietnamese page, which an English reader should not see flash by.
+                var l = localStorage.getItem("locale") || navigator.language;
+                var isBot = /bot|crawl|spider/i.test(navigator.userAgent);
+                if (/^en/i.test(l) && !isBot) {
+                    document.documentElement.dataset.waiting = "";
+                }
+            } catch (e) {}
+        </script>
+    </head>
+    <body>
+        <div id="app"></div>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>
