@@ -1,0 +1,487 @@
+@use "sass:math";
+
+// The header collapses into a menu button at this width, and every layout that depends on it
+// has to switch together.
+$compact: 1272px;
+$narrow: 640px;
+// Below this the parts of a page are behind a button, and from this up the lessons stand beside it.
+$parts: 1272px;
+$wide: 1600px;
+
+// In em, so large text folds a layout as early as a small window does.
+@function em($width) {
+    @return math.div($width, 16px) * 1em;
+}
+
+@mixin below($width) {
+    @media (max-width: em($width)) {
+        @content;
+    }
+}
+
+@mixin above($width) {
+    @media (min-width: em($width)) {
+        @content;
+    }
+}
+
+@mixin compact {
+    @include below($compact) {
+        @content;
+    }
+}
+
+@mixin narrow {
+    @include below($narrow) {
+        @content;
+    }
+}
+
+// Touch screens fire false hovers on tap, so hover styles wait for a real pointer.
+@mixin hover-capable {
+    @media (hover: hover) {
+        @content;
+    }
+}
+
+@mixin precise-pointer {
+    @media (hover: hover) and (pointer: fine) {
+        @content;
+    }
+}
+
+@mixin touch {
+    @media (pointer: coarse) {
+        @content;
+    }
+}
+
+@mixin calm {
+    @media (prefers-reduced-motion: reduce) {
+        @content;
+    }
+}
+
+@mixin solid-surface {
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+        @content;
+    }
+}
+
+// Answers a press at once, on touch screens too, where nothing hovers.
+@mixin pressable {
+    transition:
+        background-color 0.15s,
+        border-color 0.15s,
+        color 0.15s,
+        transform 0.15s var(--ease);
+
+    &:active:not(:disabled) {
+        transform: scale(0.97);
+    }
+}
+
+@mixin disabled {
+    opacity: 0.45;
+    cursor: default;
+    pointer-events: none;
+}
+
+// Moves a control towards the pointer, which reduced motion would show as a jump.
+@mixin hover-moves($transform) {
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        &:hover:not(:active, :disabled) {
+            transform: $transform;
+        }
+    }
+}
+
+// A switch between a few choices, such as the languages.
+@mixin segments {
+    display: flex;
+    padding: 2px;
+    border-radius: calc(var(--radius-small) + 2px);
+    background: var(--wash);
+
+    button {
+        flex: 1;
+        min-height: 32px;
+        padding: 4px 6px;
+        border: 0;
+        border-radius: var(--radius-small);
+        background: none;
+        color: var(--muted);
+        font-size: var(--size-small);
+        font-weight: 600;
+        line-height: 1.3;
+        cursor: pointer;
+
+        @include pressable;
+
+        &:global(.active) {
+            background: var(--surface);
+            // Interpolated because Sass would rewrite the modern rgb syntax into rgba.
+            box-shadow: 0 1px 3px #{"rgb(0 0 0 / 0.18)"};
+            color: var(--ink);
+        }
+
+        @include hover-capable {
+            &:hover {
+                color: var(--ink);
+            }
+        }
+
+        @include touch {
+            min-height: 44px;
+        }
+    }
+}
+
+// The small line above the title of a page.
+@mixin kicker {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: var(--size-small);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+// The words under the title that say what a page is for.
+@mixin introduction {
+    max-width: 38rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--size-lead);
+    line-height: 1.6;
+}
+
+// The name of a part, the same on a lesson as on every other page.
+@mixin section-heading {
+    font-size: var(--size-heading);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+// A surface that floats over the page and lets it show through.
+@mixin material($color, $share, $blur) {
+    background: color-mix(in srgb, #{$color} $share, transparent);
+    backdrop-filter: saturate(180%) blur($blur);
+
+    @include solid-surface {
+        background: $color;
+        backdrop-filter: none;
+    }
+}
+
+// A surface while it is away. It comes and goes by one transition, so closing it halfway turns it
+// around. Browsers without discrete transitions simply show and hide it.
+@mixin away($transform, $blur) {
+    opacity: 0;
+    transform: $transform;
+    filter: blur($blur);
+    // A surface that is on its way out must not catch the click meant for the page.
+    pointer-events: none;
+
+    @include fading;
+}
+
+@mixin fading {
+    transition:
+        opacity 0.18s var(--ease),
+        transform 0.18s var(--ease),
+        filter 0.18s var(--ease),
+        overlay 0.18s allow-discrete,
+        display 0.18s allow-discrete;
+
+    // Named again because the page-wide rule for reduced motion leaves out the last two.
+    @include calm {
+        transition-property: opacity, overlay, display !important;
+        transition-behavior: allow-discrete !important;
+    }
+}
+
+@mixin here {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    pointer-events: auto;
+}
+
+// A menu that grows out of the button that opened it.
+@mixin floating-menu {
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    // Interpolated because Sass would rewrite the modern rgb syntax into rgba.
+    box-shadow: 0 12px 40px #{"rgb(0 0 0 / 0.18)"};
+
+    @include material(var(--surface), 82%, 24px);
+
+    @media (prefers-contrast: more) {
+        border-color: var(--ink);
+    }
+}
+
+// Puts a menu below its button, or on the side that has room for it. The page needs `--cut`.
+@mixin beside-button {
+    position: fixed;
+    inset: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        --cut;
+    width: max-content;
+    max-width: min(320px, calc(100vw - 12px));
+    max-height: calc(100dvh - 12px);
+    margin: 6px 0;
+    color: var(--ink);
+    overflow: auto;
+
+    @include floating-menu;
+    @include away(scale(0.96) translateY(-4px), 4px);
+
+    &:popover-open {
+        @include here;
+    }
+
+    @starting-style {
+        &:popover-open {
+            opacity: 0;
+            transform: scale(0.96) translateY(-4px);
+            filter: blur(4px);
+        }
+    }
+
+    // A browser that cannot place it beside the button shows it at the bottom of the window.
+    @supports not (position-area: bottom) {
+        inset: auto 6px 6px;
+        margin: 0 auto;
+    }
+}
+
+// One line of a menu that opens over the page.
+@mixin menu-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--ink);
+    font-size: var(--size-control);
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+
+    &:disabled {
+        @include disabled;
+    }
+
+    &:active {
+        background: var(--line);
+    }
+
+    @include hover-capable {
+        &:hover:not(:active) {
+            background: var(--wash);
+        }
+    }
+
+    @include touch {
+        min-height: 44px;
+    }
+}
+
+// Darkens the page behind a drawer, and comes and goes with it.
+@mixin scrim {
+    position: fixed;
+    inset: var(--topbar) 0 0 0;
+    display: block;
+    border: 0;
+    background: color-mix(in srgb, var(--ink) 35%, transparent);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.25s var(--ease),
+        visibility 0s linear 0.25s;
+
+    &:global(.open) {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+    }
+}
+
+// A dialog materializes from just above its place and leaves the same way.
+@mixin floating-dialog {
+    $away: translateY(-8px) scale(0.97);
+
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 80px #{"rgb(0 0 0 / 0.25)"};
+    transform-origin: top center;
+
+    @include away($away, 6px);
+
+    &::backdrop {
+        background: #{"rgb(10 10 14 / 0.5)"};
+        backdrop-filter: blur(3px);
+        opacity: 0;
+
+        @include fading;
+    }
+
+    &[open] {
+        @include here;
+
+        &::backdrop {
+            opacity: 1;
+        }
+    }
+
+    @starting-style {
+        &[open] {
+            opacity: 0;
+            transform: $away;
+            filter: blur(6px);
+
+            &::backdrop {
+                opacity: 0;
+            }
+        }
+    }
+}
+
+@mixin text-link {
+    color: var(--link);
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s ease;
+
+    @include precise-pointer {
+        &:hover {
+            text-decoration-color: currentColor;
+        }
+    }
+}
+
+// One lesson in a list of them, with the colour of its section as `--accent`.
+@mixin lesson-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-small);
+    color: var(--muted);
+    font-size: var(--size-small);
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
+
+    @include touch {
+        padding-block: 12px;
+    }
+
+    &:global(.top) {
+        padding: 8px 10px 8px 22px;
+        color: var(--ink);
+        font-size: var(--size-control);
+        font-weight: 600;
+        position: relative;
+
+        &::before {
+            position: absolute;
+            top: 50%;
+            left: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            transform: translateY(-50%);
+            content: "";
+        }
+
+        @include touch {
+            padding-block: 12px;
+        }
+    }
+
+    &:global(.current) {
+        background: var(--wash);
+        color: var(--ink);
+        font-weight: 650;
+
+        &:not(:global(.top)) {
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+    }
+
+    &:active {
+        background: var(--line);
+    }
+
+    @include hover-capable {
+        &:hover {
+            color: var(--ink);
+        }
+    }
+}
+
+// The rail that ties the lessons of one section together.
+@mixin lesson-rail {
+    margin: 2px 0 8px 15px;
+    padding-left: 10px;
+    border-left: 1px solid var(--line-strong);
+}
+
+// Slides in from the left over the page. It hides only after it has slid out, or closing would
+// look like a cut, and it follows a finger without delay.
+@mixin drawer {
+    position: fixed;
+    inset: var(--topbar) 0 0 0;
+    height: calc(100dvh - var(--topbar));
+    width: min(340px, 88vw);
+    max-height: none;
+    border-right: 1px solid var(--line);
+    transform: translateX(-102%);
+    touch-action: pan-y;
+
+    @include material(var(--bg), 80%, 24px);
+    @include sliding;
+}
+
+@mixin sliding {
+    transition:
+        transform 0.25s var(--ease),
+        visibility 0s linear 0.25s;
+    visibility: hidden;
+
+    &:global(.dragging) {
+        transition: none;
+    }
+
+    &:global(.open) {
+        transform: none;
+        transition-delay: 0s;
+        visibility: visible;
+    }
+}
+
+@mixin system-dark {
+    @media (prefers-color-scheme: dark) {
+        @content;
+    }
+}

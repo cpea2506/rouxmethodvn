@@ -1,0 +1,33 @@
+$light: (
+    bg: #ffffff,
+    surface: #ffffff,
+    wash: #f5f5f7,
+    stage: #f5f5f7,
+    ink: #1d1d1f,
+    muted: #6e6e73,
+    line: #e8e8ed,
+    line-strong: #d2d2d7,
+    link: #0066cc,
+    ok: #1f8038,
+    bad: #d70015,
+);
+
+$dark: (
+    bg: #000000,
+    surface: #1c1c1e,
+    wash: #2c2c2e,
+    stage: #1c1c1e,
+    ink: #f5f5f7,
+    muted: #98989d,
+    line: #2c2c2e,
+    line-strong: #48484a,
+    link: #2997ff,
+    ok: #30d158,
+    bad: #ff6961,
+);
+
+@mixin theme($colors) {
+    @each $name, $value in $colors {
+        --#{$name}: #{$value};
+    }
+}

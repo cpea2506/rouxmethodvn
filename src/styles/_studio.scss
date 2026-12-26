@@ -1,0 +1,201 @@
+// Form parts of the lesson editor, which the reading pages have no use for.
+@use "mixins" as *;
+
+// Where the lesson list becomes a drawer, and where the panel becomes a sheet.
+$tree: 1180px;
+$panel: 900px;
+
+@mixin field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+}
+
+// A list to choose from, with its arrow where every other field ends. Grey shows in both themes.
+@mixin dropdown {
+    $arrow: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8.5l7 7 7-7'/%3E%3C/svg%3E";
+
+    @include field;
+
+    appearance: none;
+    padding-inline: 14px 36px;
+    background: var(--surface) url($arrow) no-repeat right 14px center / 14px;
+    text-overflow: ellipsis;
+}
+
+@mixin labelled {
+    > span:first-child {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+        font-size: var(--size-small);
+    }
+
+    // Marks a field that cannot stay empty.
+    :global(.star) {
+        color: var(--bad);
+    }
+}
+
+// A field with its name in front, where a row of its own would only add height.
+@mixin beside {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+
+    > span:first-child {
+        color: var(--muted);
+        font-size: var(--size-small);
+    }
+
+    // Doubled so the colour wins over the muted one of every label.
+    > :global(.bad.bad) {
+        color: var(--bad);
+    }
+}
+
+@mixin chip {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--ink);
+    font-size: var(--size-small);
+    cursor: pointer;
+
+    @include pressable;
+
+    @include hover-capable {
+        &:hover {
+            background: var(--wash);
+        }
+    }
+
+    @include touch {
+        min-height: 44px;
+    }
+
+    &:disabled {
+        @include disabled;
+    }
+}
+
+// A button of a set where one or none is chosen.
+@mixin chosen {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+}
+
+// The heading row, the note and the buttons that each group of settings is made of.
+@mixin section {
+    section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    // Marked global, since not every group has a heading row, a wrong value or a chosen button.
+    section > :global(.head) {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 36px;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: var(--size-lead);
+        font-weight: 600;
+    }
+
+    .note {
+        margin: 0;
+        color: var(--muted);
+        font-size: var(--size-small);
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+
+        &:global(.bad) {
+            color: var(--bad);
+        }
+    }
+
+    section :global(.chip) {
+        @include chip;
+    }
+
+    section :global(.chip.active) {
+        @include chosen;
+    }
+
+    button:disabled {
+        @include disabled;
+    }
+}
+
+// A question laid over the page, with its buttons in the last row.
+@mixin dialog($width) {
+    width: min($width, calc(100vw - 32px));
+    padding: 24px;
+
+    @include floating-dialog;
+
+    h2 {
+        margin: 0;
+        font-size: var(--size-title);
+    }
+
+    :global(.note) {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: var(--size-control);
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    :global(.note.bad) {
+        color: var(--bad);
+    }
+
+    :global(.buttons) {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    :global(.button) {
+        cursor: pointer;
+    }
+}
+
+// A setting that is on or off, with its words beside the box.
+@mixin check {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 36px;
+    font-size: var(--size-control);
+    line-height: 1.4;
+    cursor: pointer;
+
+    input {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--ink);
+        cursor: pointer;
+    }
+
+    @include touch {
+        min-height: 44px;
+    }
+}

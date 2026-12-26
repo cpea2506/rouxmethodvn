@@ -1,0 +1,213 @@
+@use "fonts";
+@use "print";
+@use "mixins" as *;
+@use "tokens" as *;
+
+:root {
+    @include theme($light);
+    --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Be Vietnam Pro", system-ui, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    --size-tiny: 0.75rem;
+    --size-small: 0.85rem;
+    --size-control: 0.92rem;
+    --size-lead: 1.05rem;
+    --size-title: 1.2rem;
+    --size-heading: 1.55rem;
+    --radius-small: 8px;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --topbar: 52px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: light;
+
+    &[data-theme="dark"] {
+        @include theme($dark);
+        color-scheme: dark;
+    }
+}
+
+// The stored choice wins over the system preference, so the system dark theme skips an explicit
+// light one.
+@include system-dark {
+    :root:not([data-theme="light"]) {
+        @include theme($dark);
+        color-scheme: dark;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-padding-top: calc(var(--topbar) + 16px);
+
+    // Clears the button for the parts of a page as well.
+    @include below($parts) {
+        scroll-padding-top: calc(var(--topbar) + 72px);
+    }
+}
+
+// For a menu that fits on neither side of its button, which then scrolls.
+@position-try --cut {
+    max-height: calc(100% - 12px);
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1rem/1.7 var(--font-text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+p,
+li {
+    text-wrap: pretty;
+}
+
+// The end of a long page as text, until the scripts draw its cubes. Costs nothing out of sight.
+.rest {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 200vh;
+}
+
+// The page file holds the Vietnamese text, so an English reader waits for the translation, but not
+// for ever when the scripts fail.
+:root[data-waiting] #app {
+    animation: wait 4s step-end;
+}
+
+@keyframes wait {
+    from {
+        visibility: hidden;
+    }
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+
+    > :where(.shell) {
+        flex: 1;
+    }
+}
+
+h1,
+h2,
+h3,
+h4 {
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4.2vw, 2.9rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+a {
+    color: inherit;
+}
+
+button {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--link) 80%, transparent);
+    outline-offset: 2px;
+    border-radius: var(--radius-small);
+}
+
+// Titles and places that a link leads to take the focus for screen readers, but are no controls.
+[tabindex="-1"]:focus {
+    outline: none;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--link) 30%, transparent);
+}
+
+.icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+
+    @include pressable;
+
+    @include hover-capable {
+        &:hover {
+            background: var(--wash);
+        }
+    }
+
+    @include touch {
+        width: 44px;
+        height: 44px;
+    }
+
+    &:disabled {
+        @include disabled;
+    }
+}
+
+.mono {
+    font-family: var(--font-mono);
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+// Reduced motion keeps fades and colour changes, and drops anything that moves.
+@include calm {
+    *,
+    *::before,
+    *::after {
+        transition-property: opacity, color, background-color, border-color, box-shadow !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    @include pressable;
+
+    &.ghost {
+        background: none;
+        color: var(--ink);
+    }
+
+    @include hover-moves(translateY(-2px));
+
+    &:disabled {
+        @include disabled;
+    }
+}

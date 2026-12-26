@@ -1,0 +1,77 @@
+@use "tokens" as *;
+
+// A sheet of cases to take along, with only the lesson, dark on white.
+@media print {
+    // Repeated to win over the dark theme, which is chosen by an attribute.
+    :root:root:root {
+        @include theme($light);
+        color-scheme: light;
+    }
+
+    // The id wins over the styles that belong to a component.
+    #app {
+        :is(
+            .topbar,
+            aside,
+            footer,
+            .toc,
+            .parts,
+            .crumbs,
+            .pager,
+            .tools,
+            .choices,
+            .views,
+            .mode-label,
+            .controls,
+            .embed
+        ) {
+            display: none;
+        }
+
+        .shell {
+            display: block;
+            max-width: none;
+            padding: 0;
+        }
+
+        main {
+            padding: 0;
+        }
+
+        article {
+            font-size: 10pt;
+        }
+
+        .gallery {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .figure {
+            break-inside: avoid;
+        }
+
+        // Paper has no buttons to choose with, so every algorithm of a case is written out.
+        .slot > .alg {
+            grid-area: auto;
+            visibility: visible;
+        }
+
+        .alg {
+            font-size: 9pt;
+            line-height: 1.5;
+        }
+
+        .move.active {
+            background: none;
+            color: inherit;
+        }
+
+        :is(h2, h3, h4) {
+            break-after: avoid;
+        }
+
+        canvas {
+            background: none;
+        }
+    }
+}
